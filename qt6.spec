@@ -16,7 +16,7 @@
 %bcond_without	qt3d				# Qt 3d
 %bcond_without	qtquick3d			# Qt Quick3d
 %bcond_without	qtquick3dphysics		# Qt Quick3d Physics
-%bcond_without	qtwebengine			# Qt WebEngine
+%bcond_without	qtwebengine			# Qt WebView WebEngine plugin
 # -- features
 %bcond_without	cups				# CUPS printing support
 %bcond_with	directfb			# DirectFB platform support
@@ -49,9 +49,6 @@
 %bcond_with	sse42				# use SSE4.2 instructions (the same)
 %bcond_with	avx				# use AVX instructions (Intel since Sandy Bridge, AMD since Bulldozer)
 %bcond_with	avx2				# use AVX2 instructions (Intel since Haswell)
-# -- system libraries
-%bcond_with	qtwebengine_system_ffmpeg	# use system FFmpeg in qtwebengine
-%bcond_with	qtwebengine_system_libvpx	# use system libvpx in qtwebengine (build fails QTBUG-129955)
 # -- build system
 %bcond_without	samurai				# use ninja instead of samurai
 
@@ -121,21 +118,16 @@ Group:		X11/Libraries
 Source0:	https://download.qt.io/official_releases/qt/6.11/%{version}/single/qt-everywhere-src-%{version}.tar.xz
 # Source0-md5:	f5bc717bd4ec3e5058391a96f6418c98
 Patch0:		system-cacerts.patch
-Patch1:		ninja-program.patch
-Patch2:		arm-no-xnnpack.patch
 Patch3:		no-implicit-sse2.patch
 Patch4:		x32.patch
-Patch5:		qtwebengine-cmake-build-type.patch
 Patch6:		qtquick3d-6.6.2-gcc14.patch
 Patch7:		glib2.78-glibc2.43.patch
-Patch8:		qdoc-clang22.patch
-Patch9:		header-dep.patch
 URL:		https://www.qt.io/
 %{?with_directfb:BuildRequires:	DirectFB-devel}
 BuildRequires:	EGL-devel
 %{?with_ibase:BuildRequires:	Firebird-devel}
 BuildRequires:	GConf2-devel
-%if %{with kms} || %{with qtwebengine}
+%if %{with kms}
 BuildRequires:	Mesa-libgbm-devel
 %endif
 BuildRequires:	OpenGL-devel
@@ -144,13 +136,13 @@ BuildRequires:	OpenGLESv2-devel
 %endif
 %{?with_gles:BuildRequires:	OpenGLESv3-devel}
 %{?with_openxr:BuildRequires:	OpenXR-devel >= 1.0.29}
+%{?with_qtwebengine:BuildRequires:	Qt6QtWebEngine-devel}
 BuildRequires:	Vulkan-Loader-devel
 BuildRequires:	alsa-lib-devel
 %if %{with qt3d} || %{with qtquick3d}
 BuildRequires:	assimp-devel >= 5
 %endif
 BuildRequires:	at-spi2-core-devel
-%{?with_qtwebengine:BuildRequires:	bison}
 BuildRequires:	bluez-libs-devel
 # qdoc
 BuildRequires:	clang-devel
@@ -160,18 +152,12 @@ BuildRequires:	dbus-devel >= 1.2
 BuildRequires:	double-conversion-devel
 %{?with_fbx:BuildRequires:	fbxsdk-devel}
 BuildRequires:	ffmpeg-devel
-%if %{with qtwebengine} && %{with qtwebengine_system_ffmpeg}
-BuildRequires:	ffmpeg-devel >= 6.0
-%endif
-%{?with_qtwebengine:BuildRequires:	flex}
 BuildRequires:	flite-devel
 BuildRequires:	fontconfig-devel
 BuildRequires:	freetype-devel >= 2.2.0
 %{?with_pch:BuildRequires:	gcc >= 5:4.0}
 BuildRequires:	gdb
 BuildRequires:	glib2-devel >= 1:2.32.0
-%{?with_qtwebengine:BuildRequires:	glibc-headers >= 6:2.16}
-%{?with_qtwebengine:BuildRequires:	gperf}
 BuildRequires:	grpc-devel
 BuildRequires:	gstreamer-devel >= 1.0
 BuildRequires:	gstreamer-gl-devel >= 1.0
@@ -185,10 +171,9 @@ BuildRequires:	harfbuzz-subset-devel >= 4.3.0
 BuildRequires:	hunspell-devel
 %{?with_ibmdb2:BuildRequires:	ibm-db2-clidriver-devel}
 BuildRequires:	jasper-devel
-%{?with_qtwebengine:BuildRequires:	khrplatform-devel}
 BuildRequires:	lcms2-devel
 BuildRequires:	libb2-devel
-%if %{with kms} || %{with qtwebengine}
+%if %{with kms}
 BuildRequires:	libdrm-devel
 %endif
 # see dependency on libicu version below
@@ -199,21 +184,15 @@ BuildRequires:	libjpeg-devel
 BuildRequires:	libmng-devel
 BuildRequires:	libpng-devel >= 2:1.6.0
 BuildRequires:	libstdc++-devel >= 6:10
-%{?with_qtwebengine:BuildRequires:	libtiff-devel >= 4.5.0}
 BuildRequires:	liburing-devel
 BuildRequires:	libva-devel
-%{?with_qtwebengine_system_libvpx:BuildRequires:	libvpx-devel >= 1.10.0}
 BuildRequires:	libwebp-devel
 BuildRequires:	libxcb-devel >= 1.12
 BuildRequires:	libxml2-devel
-%{?with_qtwebengine:BuildRequires:	libxslt-devel}
 BuildRequires:	minizip-devel
 BuildRequires:	mtdev-devel
 %{?with_mysql:BuildRequires:	mysql-devel}
 %{!?with_samurai:BuildRequires:	ninja >= 1.7.2}
-%{?with_qtwebengine:BuildRequires:	nodejs >= 20.0}
-%{?with_qtwebengine:BuildRequires:	nss-devel >= 3.26}
-%{?with_qtwebengine:BuildRequires:	openjpeg2-devel}
 BuildRequires:	openssl-devel >= 1.1.1
 BuildRequires:	opus-devel >= 1.3.1
 %{?with_oci:BuildRequires:	oracle-instantclient-devel}
@@ -254,7 +233,6 @@ BuildRequires:	xcb-util-wm-devel >= 0.3.9
 BuildRequires:	xorg-lib-libICE-devel
 BuildRequires:	xorg-lib-libSM-devel
 BuildRequires:	xorg-lib-libX11-devel
-%{?with_qtwebengine:BuildRequires:	xorg-lib-libXcomposite-devel}
 BuildRequires:	xorg-lib-libXcursor-devel
 BuildRequires:	xorg-lib-libXext-devel
 BuildRequires:	xorg-lib-libXfixes-devel
@@ -262,12 +240,8 @@ BuildRequires:	xorg-lib-libXi-devel
 BuildRequires:	xorg-lib-libXinerama-devel
 BuildRequires:	xorg-lib-libXrandr-devel
 BuildRequires:	xorg-lib-libXrender-devel >= 0.6
-%{?with_qtwebengine:BuildRequires:	xorg-lib-libXtst-devel}
 BuildRequires:	xorg-lib-libxkbcommon-devel >= 0.9.0
 BuildRequires:	xorg-lib-libxkbcommon-x11-devel >= 0.9.0
-%{?with_qtwebengine:BuildRequires:	xorg-lib-libxkbfile-devel}
-%{?with_qtwebengine:BuildRequires:	xorg-lib-libxshmfence-devel}
-%{?with_qtwebengine:BuildRequires:	xorg-proto-glproto-devel}
 BuildRequires:	xz
 BuildRequires:	zlib-devel >= 1.0.8
 BuildRequires:	zstd-devel >= 1.3
@@ -3545,101 +3519,6 @@ Qt6 WebChannel documentation in QCH format.
 %description -n Qt6WebChannel-doc-qch -l pl.UTF-8
 Dokumentacja do biblioteki Qt6 WebChannel w formacie QCH.
 
-%package -n Qt6WebEngine
-Summary:	The Qt6 WebEngine library
-Summary(pl.UTF-8):	Biblioteka Qt6 WebEngine
-Group:		Libraries
-Requires:	Qt6Core = %{version}
-Requires:	Qt6Gui = %{version}
-Requires:	Qt6Network = %{version}
-Requires:	Qt6Qml = %{version}
-Requires:	Qt6Quick = %{version}
-Requires:	Qt6WebChannel = %{version}
-Requires:	alsa-lib >= 1.0.10
-Requires:	freetype >= 1:2.4.2
-Requires:	harfbuzz >= 3.0.0
-Requires:	harfbuzz-subset >= 3.0.0
-%requires_ge_to	libicu libicu-devel
-Requires:	libpng >= 2:1.6.0
-Requires:	libtiff >= 4.5.0
-%{?with_qtwebengine_system_libvpx:Requires:	libvpx >= 1.10.0}
-Requires:	nss >= 3.26
-Requires:	opus >= 1.3.1
-Requires:	pulseaudio-libs >= 0.9.10
-Requires:	re2 >=  20230601
-
-%description -n Qt6WebEngine
-Qt6 WebEngine library provides seamless integration of C++ and QML
-applications with HTML/JavaScript clients.
-
-%description -n Qt6WebEngine -l pl.UTF-8
-Biblioteka Qt6 WebEngine udostępnia integrację aplikacji C++ i QML z
-klientami w HTML-u/JavaScripcie.
-
-%package -n Qt6WebEngine-devel
-Summary:	Qt6 WebEngine library - development files
-Summary(pl.UTF-8):	Biblioteka Qt6 WebEngine - pliki programistyczne
-Group:		Development/Libraries
-Requires:	Qt6Core-devel = %{version}
-Requires:	Qt6Gui-devel = %{version}
-Requires:	Qt6Network-devel = %{version}
-Requires:	Qt6PrintSupport-devel = %{version}
-Requires:	Qt6Qml-devel = %{version}
-Requires:	Qt6Quick-devel = %{version}
-Requires:	Qt6WebChannel-devel = %{version}
-Requires:	Qt6WebEngine = %{version}
-Requires:	Qt6Widgets-devel = %{version}
-
-%description -n Qt6WebEngine-devel
-Qt6 WebEngine library - development files.
-
-%description -n Qt6WebEngine-devel -l pl.UTF-8
-Biblioteka Qt6 WebEngine - pliki programistyczne.
-
-%package -n Qt6Designer-plugin-qwebengineview
-Summary:	QWebEngineView plugin for Qt6 Designer
-Summary(pl.UTF-8):	Wtyczka QWebEngineView dla Qt6 Designera
-Group:		X11/Libraries
-Requires:	Qt6Core = %{version}
-Requires:	Qt6Designer = %{version}
-Requires:	Qt6Gui = %{version}
-Requires:	Qt6WebEngine = %{version}
-Requires:	Qt6Widgets = %{version}
-
-%description -n Qt6Designer-plugin-qwebengineview
-QWebEngineView plugin for Qt6 Designer.
-
-%description -n Qt6Designer-plugin-qwebengineview -l pl.UTF-8
-Wtyczka QWebEngineView dla Qt6 Designera.
-
-%package -n Qt6WebEngine-doc
-Summary:	Qt6 WebEngine documentation in HTML format
-Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 WebEngine w formacie HTML
-License:	FDL v1.3
-Group:		Documentation
-Requires:	qt6-doc-common = %{version}
-BuildArch:	noarch
-
-%description -n Qt6WebEngine-doc
-Qt6 WebEngine documentation in HTML format.
-
-%description -n Qt6WebEngine-doc -l pl.UTF-8
-Dokumentacja do biblioteki Qt6 WebEngine w formacie HTML.
-
-%package -n Qt6WebEngine-doc-qch
-Summary:	Qt6 WebEngine documentation in QCH format
-Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 WebEngine w formacie QCH
-License:	FDL v1.3
-Group:		Documentation
-Requires:	qt6-doc-common = %{version}
-BuildArch:	noarch
-
-%description -n Qt6WebEngine-doc-qch
-Qt6 WebEngine documentation in QCH format.
-
-%description -n Qt6WebEngine-doc-qch -l pl.UTF-8
-Dokumentacja do biblioteki Qt6 WebEngine w formacie QCH.
-
 %package -n Qt6WebSockets
 Summary:	The Qt6 WebSockets library
 Summary(pl.UTF-8):	Biblioteka Qt6 WebSockets
@@ -3897,15 +3776,10 @@ narzędzia.
 %prep
 %setup -q -n qt-everywhere-src-%{version}
 %patch -P0 -p1
-%patch -P1 -p1
-%patch -P2 -p1 -d qtwebengine
 %patch -P3 -p1
 %patch -P4 -p1
-%patch -P5 -p1
 %patch -P6 -p1 -d qtquick3d
 %patch -P7 -p1
-%patch -P8 -p1
-%patch -P9 -p1 -d qtwebengine
 
 %{__sed} -i -e 's,usr/X11R6/,usr/,g' qtbase/mkspecs/linux-g++-64/qmake.conf
 
@@ -3944,13 +3818,6 @@ narzędzia.
 	qtdoc/examples/demos/qtjennydemo/qtjenny_callback/gradlew \
 	qtdoc/examples/demos/qtjennydemo/qtjenny_baseclass/gradlew
 
-%if %(echo %{cxx_version} | cut -d. -f1) < 9
-# available since gcc 9
-%{__sed} -i -e '/-Wdeprecated-copy/d' \
-	qtwebengine/src/3rdparty/chromium/third_party/{angle,dawn/src/common,pdfium,skia/gn/skia}/BUILD.gn \
-	qtwebengine/src/3rdparty/chromium/third_party/swiftshader/CMakeLists.txt
-%endif
-
 %build
 export LD_LIBRARY_PATH=$(pwd)/build/qtbase/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
 # We're using samurai instead of ninja because the latter
@@ -3963,7 +3830,7 @@ export LD_LIBRARY_PATH=$(pwd)/build/qtbase/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRA
 	-DBUILD_qt3d=%{__ON_OFF qt3d} \
 	-DBUILD_qtquick3d=%{__ON_OFF qtquick3d} \
 	-DBUILD_qtquick3dphysics=%{__ON_OFF qtquick3dphysics} \
-	-DBUILD_qtwebengine=%{__ON_OFF qtwebengine} \
+	-DBUILD_qtwebengine=OFF \
 	%{?with_samurai:-DCMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/samu} \
 	-DCMAKE_INSTALL_PREFIX=%{_prefix} \
 	-DINSTALL_ARCHDATADIR=%{qt6dir} \
@@ -4033,29 +3900,6 @@ export LD_LIBRARY_PATH=$(pwd)/build/qtbase/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRA
 	-DQT_FEATURE_system_zlib=ON \
 	-DQT_FEATURE_tslib=%{__ON_OFF tslib} \
 	-DQT_FEATURE_use_gold_linker=ON \
-	-DQT_FEATURE_webengine_proprietary_codecs=ON \
-	-DQT_FEATURE_webengine_system_alsa=ON \
-	-DQT_FEATURE_webengine_system_ffmpeg=%{__ON_OFF qtwebengine_system_ffmpeg} \
-	-DQT_FEATURE_webengine_system_freetype=ON \
-	-DQT_FEATURE_webengine_system_glib=ON \
-	-DQT_FEATURE_webengine_system_harfbuzz=ON \
-	-DQT_FEATURE_webengine_system_icu=ON \
-	-DQT_FEATURE_webengine_system_lcms2=ON \
-	-DQT_FEATURE_webengine_system_libjpeg=ON \
-	-DQT_FEATURE_webengine_system_libopenjpeg2=ON \
-	-DQT_FEATURE_webengine_system_libpci=ON \
-	-DQT_FEATURE_webengine_system_libpng=ON \
-	-DQT_FEATURE_webengine_system_libtiff=ON \
-	-DQT_FEATURE_webengine_system_libvpx=%{__ON_OFF qtwebengine_system_libvpx} \
-	-DQT_FEATURE_webengine_system_libwebp=ON \
-	-DQT_FEATURE_webengine_system_libxml=ON \
-	-DQT_FEATURE_webengine_system_minizip=ON \
-	-DQT_FEATURE_webengine_system_opus=ON \
-	-DQT_FEATURE_webengine_system_poppler=ON \
-	-DQT_FEATURE_webengine_system_pulseaudio=ON \
-	-DQT_FEATURE_webengine_system_re2=ON \
-	-DQT_FEATURE_webengine_system_snappy=ON \
-	-DQT_FEATURE_webengine_system_zlib=ON \
 	-DQT_FEATURE_xcb=ON \
 	-DQT_FEATURE_xcb_sm=ON \
 	-DQT_FEATURE_xkbcommon=ON \
@@ -4104,12 +3948,7 @@ DESTDIR=$RPM_BUILD_ROOT %{__cmake} --build build/ --target install_docs
 %{__rm} -r $RPM_BUILD_ROOT%{qt6dir}/qml/Qt/labs/assetdownloader/objects-PLD
 %{__rm} -r $RPM_BUILD_ROOT%{qt6dir}/qml/Qt/test/controls/objects-PLD
 
-%if %{with qtwebengine}
-# we have system gn package, available on all archs
-%{__rm} $RPM_BUILD_ROOT%{qt6dir}/libexec/gn
-%else
 %{__rm} $RPM_BUILD_ROOT%{_datadir}/qt6/translations/qtwebengine_*.qm
-%endif
 
 # bundled libs, not required by installed components - probably no need to package
 %{__rm} $RPM_BUILD_ROOT%{_libdir}/libQt6BundledResonanceAudio.a
@@ -4235,7 +4074,6 @@ echo '%defattr(644,root,root,755)' > qtdeclarative.lang
 echo '%defattr(644,root,root,755)' > qtlocation.lang
 echo '%defattr(644,root,root,755)' > qtmultimedia.lang
 echo '%defattr(644,root,root,755)' > qtserialport.lang
-echo '%defattr(644,root,root,755)' > qtwebengine.lang
 echo '%defattr(644,root,root,755)' > qtwebsockets.lang
 %if %{with doc}
 find_qt6_qm qt >> qtbase.lang
@@ -4249,9 +4087,6 @@ find_qt6_qm qtdeclarative >> qtdeclarative.lang
 find_qt6_qm qtlocation >> qtlocation.lang
 find_qt6_qm qtmultimedia >> qtmultimedia.lang
 find_qt6_qm qtserialport >> qtserialport.lang
-%if %{with qtwebengine}
-find_qt6_qm qtwebengine >> qtwebengine.lang
-%endif
 find_qt6_qm qtwebsockets >> qtwebsockets.lang
 %endif
 
@@ -4424,9 +4259,6 @@ rm -rf $RPM_BUILD_ROOT
 
 %post	-n Qt6WebChannel -p /sbin/ldconfig
 %postun	-n Qt6WebChannel -p /sbin/ldconfig
-
-%post	-n Qt6WebEngine -p /sbin/ldconfig
-%postun	-n Qt6WebEngine -p /sbin/ldconfig
 
 %post	-n Qt6WebSockets -p /sbin/ldconfig
 %postun	-n Qt6WebSockets -p /sbin/ldconfig
@@ -5884,71 +5716,6 @@ rm -rf $RPM_BUILD_ROOT
 %{qt6dir}/modules/OpenGLWidgets.json
 %{qt6dir}/metatypes/qt6opengl_metatypes.json
 %{qt6dir}/metatypes/qt6openglwidgets_metatypes.json
-
-%if %{with qtwebengine}
-%files -n Qt6Pdf
-%defattr(644,root,root,755)
-%{_libdir}/libQt6Pdf.so.*.*.*
-%ghost %{_libdir}/libQt6Pdf.so.6
-%{_libdir}/libQt6PdfQuick.so.*.*.*
-%ghost %{_libdir}/libQt6PdfQuick.so.6
-%{_libdir}/libQt6PdfWidgets.so.*.*.*
-%ghost %{_libdir}/libQt6PdfWidgets.so.6
-%dir %{qt6dir}/qml/QtQuick/Pdf
-%{qt6dir}/qml/QtQuick/Pdf/plugins.qmltypes
-%{qt6dir}/qml/QtQuick/Pdf/qmldir
-%{qt6dir}/qml/QtQuick/Pdf/*.qml
-%{qt6dir}/qml/QtQuick/Pdf/libpdfquickplugin.so
-%dir %{qt6dir}/qml/QtQuick/Pdf/+Material
-%{qt6dir}/qml/QtQuick/Pdf/+Material/*.qml
-%dir %{qt6dir}/qml/QtQuick/Pdf/+Universal
-%{qt6dir}/qml/QtQuick/Pdf/+Universal/*.qml
-%{_libdir}/qt6/plugins/imageformats/libqpdf.so
-
-%files -n Qt6Pdf-devel
-%defattr(644,root,root,755)
-%{_libdir}/libQt6Pdf.so
-%{_libdir}/libQt6PdfQuick.so
-%{_libdir}/libQt6PdfWidgets.so
-%{_libdir}/libQt6Pdf.prl
-%{_libdir}/libQt6PdfQuick.prl
-%{_libdir}/libQt6PdfWidgets.prl
-%{_includedir}/qt6/QtPdf
-%{_includedir}/qt6/QtPdfQuick
-%{_includedir}/qt6/QtPdfWidgets
-%{_pkgconfigdir}/Qt6Pdf.pc
-%{_pkgconfigdir}/Qt6PdfQuick.pc
-%{_pkgconfigdir}/Qt6PdfWidgets.pc
-%{_libdir}/cmake/Qt6Gui/Qt6QPdfPlugin*.cmake
-%{_libdir}/cmake/Qt6Pdf
-%{_libdir}/cmake/Qt6PdfPrivate
-%{_libdir}/cmake/Qt6PdfQuick
-%{_libdir}/cmake/Qt6PdfQuickPrivate
-%{_libdir}/cmake/Qt6PdfWidgets
-%{_libdir}/cmake/Qt6PdfWidgetsPrivate
-%{qt6dir}/mkspecs/modules/qt_lib_pdf.pri
-%{qt6dir}/mkspecs/modules/qt_lib_pdf_private.pri
-%{qt6dir}/mkspecs/modules/qt_lib_pdfquick.pri
-%{qt6dir}/mkspecs/modules/qt_lib_pdfquick_private.pri
-%{qt6dir}/mkspecs/modules/qt_lib_pdfwidgets.pri
-%{qt6dir}/mkspecs/modules/qt_lib_pdfwidgets_private.pri
-%{qt6dir}/modules/Pdf.json
-%{qt6dir}/modules/PdfQuick.json
-%{qt6dir}/modules/PdfWidgets.json
-%{qt6dir}/metatypes/qt6pdf_metatypes.json
-%{qt6dir}/metatypes/qt6pdfquick_metatypes.json
-%{qt6dir}/metatypes/qt6pdfwidgets_metatypes.json
-
-%if %{with doc}
-%files -n Qt6Pdf-doc
-%defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtpdf
-
-%files -n Qt6Pdf-doc-qch
-%defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtpdf.qch
-%endif
-%endif
 
 %files -n Qt6Positioning
 %defattr(644,root,root,755)
@@ -8440,141 +8207,6 @@ rm -rf $RPM_BUILD_ROOT
 %files -n Qt6WebChannel-doc-qch
 %defattr(644,root,root,755)
 %{_docdir}/qt6-doc/qtwebchannel.qch
-%endif
-
-%if %{with qtwebengine}
-%files -n Qt6WebEngine -f qtwebengine.lang
-%defattr(644,root,root,755)
-%{_libdir}/libQt6WebEngineCore.so.*.*.*
-%ghost %{_libdir}/libQt6WebEngineCore.so.6
-%{_libdir}/libQt6WebEngineQuick.so.*.*.*
-%ghost %{_libdir}/libQt6WebEngineQuick.so.6
-%{_libdir}/libQt6WebEngineQuickDelegatesQml.so.*.*.*
-%ghost %{_libdir}/libQt6WebEngineQuickDelegatesQml.so.6
-%{_libdir}/libQt6WebEngineWidgets.so.*.*.*
-%ghost %{_libdir}/libQt6WebEngineWidgets.so.6
-%dir %{qt6dir}/qml/QtWebEngine
-%{qt6dir}/qml/QtWebEngine/plugins.qmltypes
-%{qt6dir}/qml/QtWebEngine/qmldir
-%{qt6dir}/qml/QtWebEngine/ControlsDelegates
-%{qt6dir}/qml/QtWebEngine/libqtwebenginequickplugin.so
-%dir %{_datadir}/qt6/resources
-%{_datadir}/qt6/resources/qtwebengine*.pak
-%{_datadir}/qt6/resources/v8_context_snapshot.bin
-%dir %{_datadir}/qt6/translations/qtwebengine_locales
-%lang(am) %{_datadir}/qt6/translations/qtwebengine_locales/am.pak
-%lang(ar) %{_datadir}/qt6/translations/qtwebengine_locales/ar.pak
-%lang(bg) %{_datadir}/qt6/translations/qtwebengine_locales/bg.pak
-%lang(bn) %{_datadir}/qt6/translations/qtwebengine_locales/bn.pak
-%lang(ca) %{_datadir}/qt6/translations/qtwebengine_locales/ca.pak
-%lang(cs) %{_datadir}/qt6/translations/qtwebengine_locales/cs.pak
-%lang(da) %{_datadir}/qt6/translations/qtwebengine_locales/da.pak
-%lang(de) %{_datadir}/qt6/translations/qtwebengine_locales/de.pak
-%lang(el) %{_datadir}/qt6/translations/qtwebengine_locales/el.pak
-%lang(en) %{_datadir}/qt6/translations/qtwebengine_locales/en-GB.pak
-%lang(en) %{_datadir}/qt6/translations/qtwebengine_locales/en-US.pak
-%lang(es) %{_datadir}/qt6/translations/qtwebengine_locales/es.pak
-%lang(es_AR,es_BO,es_CL,es_CO,es_CR,es_CU,es_DO,es_EC,es_GT,es_HN,es_MX,es_NI,es_PA,es_PE,es_PR,es_PY,es_SV,es_UY,es_VE) %{_datadir}/qt6/translations/qtwebengine_locales/es-419.pak
-%lang(et) %{_datadir}/qt6/translations/qtwebengine_locales/et.pak
-%lang(fa) %{_datadir}/qt6/translations/qtwebengine_locales/fa.pak
-%lang(fi) %{_datadir}/qt6/translations/qtwebengine_locales/fi.pak
-%lang(fil) %{_datadir}/qt6/translations/qtwebengine_locales/fil.pak
-%lang(fr) %{_datadir}/qt6/translations/qtwebengine_locales/fr.pak
-%lang(gu) %{_datadir}/qt6/translations/qtwebengine_locales/gu.pak
-%lang(he) %{_datadir}/qt6/translations/qtwebengine_locales/he.pak
-%lang(hi) %{_datadir}/qt6/translations/qtwebengine_locales/hi.pak
-%lang(hr) %{_datadir}/qt6/translations/qtwebengine_locales/hr.pak
-%lang(hu) %{_datadir}/qt6/translations/qtwebengine_locales/hu.pak
-%lang(id) %{_datadir}/qt6/translations/qtwebengine_locales/id.pak
-%lang(it) %{_datadir}/qt6/translations/qtwebengine_locales/it.pak
-%lang(ja) %{_datadir}/qt6/translations/qtwebengine_locales/ja.pak
-%lang(kn) %{_datadir}/qt6/translations/qtwebengine_locales/kn.pak
-%lang(ko) %{_datadir}/qt6/translations/qtwebengine_locales/ko.pak
-%lang(lt) %{_datadir}/qt6/translations/qtwebengine_locales/lt.pak
-%lang(lv) %{_datadir}/qt6/translations/qtwebengine_locales/lv.pak
-%lang(ml) %{_datadir}/qt6/translations/qtwebengine_locales/ml.pak
-%lang(mr) %{_datadir}/qt6/translations/qtwebengine_locales/mr.pak
-%lang(ms) %{_datadir}/qt6/translations/qtwebengine_locales/ms.pak
-%lang(nb) %{_datadir}/qt6/translations/qtwebengine_locales/nb.pak
-%lang(nl) %{_datadir}/qt6/translations/qtwebengine_locales/nl.pak
-%lang(pl) %{_datadir}/qt6/translations/qtwebengine_locales/pl.pak
-%lang(pt_BR) %{_datadir}/qt6/translations/qtwebengine_locales/pt-BR.pak
-%lang(pt) %{_datadir}/qt6/translations/qtwebengine_locales/pt-PT.pak
-%lang(ro) %{_datadir}/qt6/translations/qtwebengine_locales/ro.pak
-%lang(ru) %{_datadir}/qt6/translations/qtwebengine_locales/ru.pak
-%lang(sk) %{_datadir}/qt6/translations/qtwebengine_locales/sk.pak
-%lang(sl) %{_datadir}/qt6/translations/qtwebengine_locales/sl.pak
-%lang(sr) %{_datadir}/qt6/translations/qtwebengine_locales/sr.pak
-%lang(sv) %{_datadir}/qt6/translations/qtwebengine_locales/sv.pak
-%lang(sw) %{_datadir}/qt6/translations/qtwebengine_locales/sw.pak
-%lang(ta) %{_datadir}/qt6/translations/qtwebengine_locales/ta.pak
-%lang(te) %{_datadir}/qt6/translations/qtwebengine_locales/te.pak
-%lang(th) %{_datadir}/qt6/translations/qtwebengine_locales/th.pak
-%lang(tr) %{_datadir}/qt6/translations/qtwebengine_locales/tr.pak
-%lang(uk) %{_datadir}/qt6/translations/qtwebengine_locales/uk.pak
-%lang(vi) %{_datadir}/qt6/translations/qtwebengine_locales/vi.pak
-%lang(zh_CN) %{_datadir}/qt6/translations/qtwebengine_locales/zh-CN.pak
-%lang(zh_TW) %{_datadir}/qt6/translations/qtwebengine_locales/zh-TW.pak
-%attr(755,root,root) %{_libdir}/qt6/libexec/QtWebEngineProcess
-%attr(755,root,root) %{_libdir}/qt6/libexec/qwebengine_convert_dict
-%attr(755,root,root) %{_libdir}/qt6/libexec/webenginedriver
-
-%files -n Qt6WebEngine-devel
-%defattr(644,root,root,755)
-%{_libdir}/libQt6WebEngineCore.so
-%{_libdir}/libQt6WebEngineQuick.so
-%{_libdir}/libQt6WebEngineQuickDelegatesQml.so
-%{_libdir}/libQt6WebEngineWidgets.so
-%{_libdir}/libQt6WebEngineCore.prl
-%{_libdir}/libQt6WebEngineQuick.prl
-%{_libdir}/libQt6WebEngineQuickDelegatesQml.prl
-%{_libdir}/libQt6WebEngineWidgets.prl
-%{_includedir}/qt6/QtWebEngineCore
-%{_includedir}/qt6/QtWebEngineQuick
-%{_includedir}/qt6/QtWebEngineWidgets
-%{_pkgconfigdir}/Qt6WebEngineCore.pc
-%{_pkgconfigdir}/Qt6WebEngineQuick.pc
-%{_pkgconfigdir}/Qt6WebEngineQuickDelegatesQml.pc
-%{_pkgconfigdir}/Qt6WebEngineWidgets.pc
-%{_libdir}/cmake/Qt6BuildInternals/StandaloneTests/QtWebEngineTestsConfig.cmake
-%{_libdir}/cmake/Qt6WebEngineCore
-%{_libdir}/cmake/Qt6WebEngineCorePrivate
-%{_libdir}/cmake/Qt6WebEngineCoreTools
-%{_libdir}/cmake/Qt6WebEngineQuick
-%{_libdir}/cmake/Qt6WebEngineQuickPrivate
-%{_libdir}/cmake/Qt6WebEngineQuickDelegatesQml
-%{_libdir}/cmake/Qt6WebEngineWidgets
-%{_libdir}/cmake/Qt6WebEngineWidgetsPrivate
-%{qt6dir}/metatypes/qt6webenginecore_metatypes.json
-%{qt6dir}/metatypes/qt6webenginequick_metatypes.json
-%{qt6dir}/metatypes/qt6webenginequickdelegatesqml_metatypes.json
-%{qt6dir}/metatypes/qt6webenginewidgets_metatypes.json
-%{qt6dir}/mkspecs/modules/qt_lib_webenginecore.pri
-%{qt6dir}/mkspecs/modules/qt_lib_webenginecore_private.pri
-%{qt6dir}/mkspecs/modules/qt_lib_webenginequickdelegatesqml.pri
-%{qt6dir}/mkspecs/modules/qt_lib_webenginequick.pri
-%{qt6dir}/mkspecs/modules/qt_lib_webenginequick_private.pri
-%{qt6dir}/mkspecs/modules/qt_lib_webenginewidgets.pri
-%{qt6dir}/mkspecs/modules/qt_lib_webenginewidgets_private.pri
-%{qt6dir}/modules/WebEngineCore.json
-%{qt6dir}/modules/WebEngineQuick.json
-%{qt6dir}/modules/WebEngineQuickDelegatesQml.json
-%{qt6dir}/modules/WebEngineWidgets.json
-
-%files -n Qt6Designer-plugin-qwebengineview
-%defattr(644,root,root,755)
-%{_libdir}/qt6/plugins/designer/libqwebengineview.so
-%{_libdir}/cmake/Qt6Designer/Qt6QWebEngineViewPlugin*.cmake
-
-%if %{with doc}
-%files -n Qt6WebEngine-doc
-%defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtwebengine
-
-%files -n Qt6WebEngine-doc-qch
-%defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtwebengine.qch
-%endif
 %endif
 
 %files -n Qt6WebSockets -f qtwebsockets.lang

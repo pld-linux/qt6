@@ -1962,67 +1962,6 @@ Header files for Qt6 OpenGL library.
 %description -n Qt6OpenGL-devel -l pl.UTF-8
 Pliki nagłówkowe biblioteki Qt6 OpenGL.
 
-%package -n Qt6Pdf
-Summary:	The Qt6 Pdf library
-Summary(pl.UTF-8):	Biblioteka Qt6 Pdf
-Group:		Libraries
-Requires:	Qt6Core = %{version}
-Requires:	Qt6Gui = %{version}
-Requires:	Qt6Network = %{version}
-Requires:	Qt6Qml = %{version}
-Requires:	Qt6Quick = %{version}
-Requires:	Qt6Widgets = %{version}
-
-%description -n Qt6Pdf
-Qt6 Pdf module contains classes and functions for rendering PDF
-documents.
-
-%description -n Qt6Pdf -l pl.UTF-8
-Moduł Qt6 Pdf zawiera klasy i funkcje do renderowania dokumentów PDF.
-
-%package -n Qt6Pdf-devel
-Summary:	Qt6 Pdf library - development files
-Summary(pl.UTF-8):	Biblioteka Qt6 Pdf - pliki programistyczne
-Group:		Development/Libraries
-Requires:	Qt6Core-devel = %{version}
-Requires:	Qt6Gui-devel = %{version}
-Requires:	Qt6Pdf = %{version}
-Requires:	Qt6Widgets-devel = %{version}
-
-%description -n Qt6Pdf-devel
-Qt6 Pdf library - development files.
-
-%description -n Qt6Pdf-devel -l pl.UTF-8
-Biblioteka Qt6 Pdf - pliki programistyczne.
-
-%package -n Qt6Pdf-doc
-Summary:	Qt6 Pdf documentation in HTML format
-Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 Pdf w formacie HTML
-License:	FDL v1.3
-Group:		Documentation
-Requires:	qt6-doc-common = %{version}
-BuildArch:	noarch
-
-%description -n Qt6Pdf-doc
-Qt6 Pdf documentation in HTML format.
-
-%description -n Qt6Pdf-doc -l pl.UTF-8
-Dokumentacja do biblioteki Qt6 Pdf w formacie HTML.
-
-%package -n Qt6Pdf-doc-qch
-Summary:	Qt6 Pdf documentation in QCH format
-Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 Pdf w formacie QCH
-License:	FDL v1.3
-Group:		Documentation
-Requires:	qt6-doc-common = %{version}
-BuildArch:	noarch
-
-%description -n Qt6Pdf-doc-qch
-Qt6 Pdf documentation in QCH format.
-
-%description -n Qt6Pdf-doc-qch -l pl.UTF-8
-Dokumentacja do biblioteki Qt6 Pdf w formacie QCH.
-
 %package -n Qt6Positioning
 Summary:	The Qt6 Positioning library
 Summary(pl.UTF-8):	Biblioteka Qt6 Positioning
@@ -4185,9 +4124,6 @@ rm -rf $RPM_BUILD_ROOT
 
 %post	-n Qt6OpenGL -p /sbin/ldconfig
 %postun	-n Qt6OpenGL -p /sbin/ldconfig
-
-%post	-n Qt6Pdf -p /sbin/ldconfig
-%postun	-n Qt6Pdf -p /sbin/ldconfig
 
 %post	-n Qt6Positioning -p /sbin/ldconfig
 %postun	-n Qt6Positioning -p /sbin/ldconfig

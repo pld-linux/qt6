@@ -122,6 +122,8 @@ Patch3:		no-implicit-sse2.patch
 Patch4:		x32.patch
 Patch6:		qtquick3d-6.6.2-gcc14.patch
 Patch7:		glib2.78-glibc2.43.patch
+Patch8:		qdoc-clang22.patch
+Patch9:		qdoc-clang23.patch
 URL:		https://www.qt.io/
 %{?with_directfb:BuildRequires:	DirectFB-devel}
 BuildRequires:	EGL-devel
@@ -3780,6 +3782,8 @@ narzędzia.
 %patch -P4 -p1
 %patch -P6 -p1 -d qtquick3d
 %patch -P7 -p1
+%patch -P8 -p1
+%patch -P9 -p1 -d qttools
 
 %{__sed} -i -e 's,usr/X11R6/,usr/,g' qtbase/mkspecs/linux-g++-64/qmake.conf
 

@@ -143,7 +143,7 @@ BuildRequires:	OpenGLESv2-devel
 %endif
 %{?with_gles:BuildRequires:	OpenGLESv3-devel}
 %{?with_openxr:BuildRequires:	OpenXR-devel >= 1.0.29}
-%{?with_qtwebengine:BuildRequires:	Qt6QtWebEngine-devel}
+%{?with_qtwebengine:BuildRequires:	Qt6WebEngine-devel}
 BuildRequires:	Vulkan-Loader-devel
 BuildRequires:	alsa-lib-devel
 %if %{with qt3d} || %{with qtquick3d}

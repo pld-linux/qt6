@@ -16,7 +16,7 @@
 %bcond_without	qt3d				# Qt 3d
 %bcond_without	qtquick3d			# Qt Quick3d
 %bcond_without	qtquick3dphysics		# Qt Quick3d Physics
-%bcond_with	qtwebengine			# Qt WebView WebEngine plugin
+%bcond_without	qtwebengine			# Qt WebView WebEngine plugin
 # -- features
 %bcond_without	cups				# CUPS printing support
 %bcond_with	directfb			# DirectFB platform support
@@ -51,6 +51,11 @@
 %bcond_with	avx2				# use AVX2 instructions (Intel since Haswell)
 # -- build system
 %bcond_without	samurai				# use ninja instead of samurai
+%bcond_with	bootstrap			# bootstrap build
+
+%if %{with bootstrap}
+%undefine	with_qtwebengine
+%endif
 
 %ifnarch %{ix86} %{x8664} x32 sparc sparcv9 alpha ppc
 %undefine	with_ibase

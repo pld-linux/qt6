@@ -16,7 +16,7 @@
 %bcond_without	qt3d				# Qt 3d
 %bcond_without	qtquick3d			# Qt Quick3d
 %bcond_without	qtquick3dphysics		# Qt Quick3d Physics
-%bcond_without	qtwebengine			# Qt WebView WebEngine plugin
+%bcond_with	qtwebengine			# Qt WebView WebEngine plugin
 # -- features
 %bcond_without	cups				# CUPS printing support
 %bcond_with	directfb			# DirectFB platform support
